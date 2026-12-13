@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+:root {
+  /* =========================================================
+     SINGLE SOURCE OF TRUTH WARNA TERMINAL TRADING (ANGONDUIT)
+     Dominan Oranye Terminal — Ubah nilai hex di sini saja
+     ========================================================= */
+
+  /* Latar Belakang */
+  --theme-bg-base: #0c0a09;
+  --theme-bg-surface: #141210;
+  --theme-bg-elevated: #1c1917;
+  --theme-bg-subtle: #26221f;
+
+  /* Garis & Pembatas */
+  --theme-border-subtle: #292524;
+  --theme-border-strong: #3f3a36;
+
+  /* Tipografi */
+  --theme-text-primary: #fafaf9;
+  --theme-text-secondary: #a8a29e;
+  --theme-text-muted: #78716c;
+
+  /* Aksen Utama Terminal (Dominan Oranye) */
+  --theme-accent: #f97316;
+  --theme-accent-hover: #ea580c;
+  --theme-accent-foreground: #140802;
+  --theme-accent-soft: rgba(249, 115, 22, 0.16);
+
+  /* Semantik Trading */
+  --theme-profit: #22c55e;
+  --theme-profit-soft: rgba(34, 197, 94, 0.12);
+  --theme-loss: #ef4444;
+  --theme-loss-hover: #dc2626;
+  --theme-loss-soft: rgba(239, 68, 68, 0.12);
+  --theme-warning: #fbbf24;
+  --theme-warning-soft: rgba(251, 191, 36, 0.14);
+
+  /* Samakan font angka dengan font huruf utama */
+  --theme-font-unified: var(--font-geist-sans, var(--font-plus-jakarta, var(--font-inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif)));
+}
+
+@theme inline {
+  --font-sans: var(--theme-font-unified);
+  --font-mono: var(--theme-font-unified);
+
+  --color-bg-base: var(--theme-bg-base);
+  --color-bg-surface: var(--theme-bg-surface);
+  --color-bg-elevated: var(--theme-bg-elevated);
+  --color-bg-subtle: var(--theme-bg-subtle);
+
+  --color-border-subtle: var(--theme-border-subtle);
+  --color-border-strong: var(--theme-border-strong);
+
+  --color-text-primary: var(--theme-text-primary);
+  --color-text-secondary: var(--theme-text-secondary);
+  --color-text-muted: var(--theme-text-muted);
+
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-foreground: var(--theme-accent-foreground);
+  --color-accent-soft: var(--theme-accent-soft);
+
+  --color-profit: var(--theme-profit);
+  --color-profit-soft: var(--theme-profit-soft);
+  --color-loss: var(--theme-loss);
+  --color-loss-hover: var(--theme-loss-hover);
+  --color-loss-soft: var(--theme-loss-soft);
+  --color-warning: var(--theme-warning);
+  --color-warning-soft: var(--theme-warning-soft);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--theme-font-unified);
+    background-color: var(--theme-bg-base);
+    color: var(--theme-text-primary);
+    font-feature-settings: "tnum" on, "lnum" on;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono {
+    font-family: var(--theme-font-unified);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--theme-bg-base);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--theme-border-strong);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--theme-accent);
+  }
+}
+
+/* =========================================================
+   TERMINAL KEYFRAMES & UTILITIES (TAILWIND V4 SAFE)
+   ========================================================= */
+
+@keyframes terminal-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes terminal-aura {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.28;
+  }
+}
+
+@keyframes terminal-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@utility animate-terminal-aura {
+  animation: terminal-aura 8s ease-in-out infinite;
+}
+
+@utility animate-terminal-reveal {
+  animation: terminal-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-terminal-shake {
+  animation: terminal-shake 0.45s ease-in-out;
+}
+
+@utility btn-terminal-sweep {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.32),
+      transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.85s ease;
+    pointer-events: none;
+  }
+
+  &:hover::after {
+    left: 140%;
+  }
+}
+
+/* Animasi Ticker Footer Terminal */
+@keyframes terminal-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-terminal-marquee {
+  animation: terminal-marquee 38s linear infinite;
+}

@@ -1,0 +1,16 @@
+Remove-Item -Recurse -Force frontend\.git -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force backend\.git -ErrorAction SilentlyContinue
+
+@"
+# AI & Editor Local Config
+.cursor/
+.claude/
+.aider*
+.vscode/
+.idea/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+"@ | Out-File -FilePath .gitignore -Encoding utf8

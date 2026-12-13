@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum TransactionType {
+  BELI
+  JUAL
+  DIVIDEN
+  DEPOSIT
+  PENARIKAN
+  PENYESUAIAN
+}
+
+enum IpoStatus {
+  DIPANTAU
+  MASA_PENAWARAN
+  SUDAH_PESAN
+  MENDAPAT_PENJATAHAN
+  TIDAK_MENDAPAT
+  LISTING
+  SELESAI
+}
+
+enum LogAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+// ==========================================
+// MASTER & PENGATURAN (Modul 8)
+// ==========================================
+
+model User {
+  id           String          @id @default(uuid())
+  name         String
+  email        String          @unique
+  password     String
+  baseCurrency String          @default("IDR")
+  usdToIdrRate Decimal         @default(16000) @db.Decimal(18, 2) // Kurs acuan manual (Submodul 8.4)
+  preferences  Json?           // Preferensi tampilan & format informasi (Submodul 8.5)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  platforms    Platform[]
+  categories   AssetCategory[]
+  assets       Asset[]
+  transactions Transaction[]
+  ipos         IpoTracker[]
+  activityLogs ActivityLog[]
+}
+
+model Platform {
+  id           String        @id @default(uuid())
+  userId       String
+  name         String        // Contoh: Stockbit, Ajaib, Pluang, Pegadaian, Bank Jago
+  type         String?       // Broker, Reksa Dana, Kripto, Logam Mulia, Bank
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assets       Asset[]
+  transactions Transaction[]
+  ipos         IpoTracker[]
+
+  @@unique([userId, name])
+}
+
+model AssetCategory {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String   // Saham Indonesia, Saham US, Reksa Dana, Kripto, Emas, Perak, Kas
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assets    Asset[]
+
+  @@unique([userId, name])
+}
+
+// ==========================================
+// ASET & KEPEMILIKAN (Modul 2)
+// ==========================================
+
+model Asset {
+  id             String        @id @default(uuid())
+  userId         String
+  categoryId     String
+  platformId     String
+  ticker         String        // Contoh: BBRI, AAPL, BTC, EMAS-ANTAM, KAS-JAGO
+  name           String        // Nama lengkap aset
+  currency       String        @default("IDR") // IDR atau USD
+
+  // Otomatis dihitung ulang oleh transaction.service.ts setiap ada transaksi
+  totalUnits     Decimal       @default(0) @db.Decimal(18, 8)
+  averagePrice   Decimal       @default(0) @db.Decimal(18, 4)
+  totalCapital   Decimal       @default(0) @db.Decimal(18, 2) // Total modal aktif
+
+  // Diperbarui manual di Modul Aset (mark-to-market)
+  currentPrice   Decimal       @default(0) @db.Decimal(18, 4)
+  priceUpdatedAt DateTime?
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category       AssetCategory @relation(fields: [categoryId], references: [id])
+  platform       Platform      @relation(fields: [platformId], references: [id])
+  transactions   Transaction[]
+  convertedIpos  IpoTracker[]
+
+  // Memungkinkan aset sama (misal BBRI) dicatat terpisah pada platform berbeda
+  @@unique([userId, platformId, ticker])
+}
+
+// ==========================================
+// TRANSAKSI — SINGLE SOURCE OF TRUTH (Modul 3 & 5)
+// ==========================================
+
+model Transaction {
+  id          String          @id @default(uuid())
+  userId      String
+  assetId     String
+  platformId  String
+  type        TransactionType
+  date        DateTime
+  units       Decimal         @default(0) @db.Decimal(18, 8) // Jumlah lembar/unit (0 jika Dividen)
+  price       Decimal         @default(0) @db.Decimal(18, 4) // Harga per unit (atau nominal dividen)
+  fee         Decimal         @default(0) @db.Decimal(18, 2)
+  totalAmount Decimal         @db.Decimal(18, 2)             // Nilai bersih transaksi
+  realizedPnl Decimal?        @db.Decimal(18, 2)             // Terisi otomatis saat type = JUAL
+  notes       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset       Asset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  platform    Platform        @relation(fields: [platformId], references: [id])
+
+  @@index([userId, date])
+  @@index([userId, type])
+}
+
+// ==========================================
+// IPO TRACKER (Modul 6)
+// ==========================================
+
+model IpoTracker {
+  id               String    @id @default(uuid())
+  userId           String
+  platformId       String?
+  convertedAssetId String?
+  companyName      String
+  ticker           String
+  offerPrice       Decimal   @db.Decimal(18, 2)
+  finalPrice       Decimal?  @db.Decimal(18, 2)
+  offerStartDate   DateTime?
+  offerEndDate     DateTime?
+  listingDate      DateTime?
+  status           IpoStatus @default(DIPANTAU)
+
+  orderedLots      Int       @default(0)
+  allottedLots     Int       @default(0)
+  orderedAmount    Decimal   @default(0) @db.Decimal(18, 2)
+  realizedAmount   Decimal   @default(0) @db.Decimal(18, 2)
+  listingPrice     Decimal?  @db.Decimal(18, 2)
+  soldPrice        Decimal?  @db.Decimal(18, 2) // Harga jual realisasi (jika dicatat langsung di IPO)
+  soldFee          Decimal   @default(0) @db.Decimal(18, 2) // Fee jual / pajak
+  isConverted      Boolean   @default(false)
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform         Platform? @relation(fields: [platformId], references: [id])
+  convertedAsset   Asset?    @relation(fields: [convertedAssetId], references: [id])
+}
+
+// ==========================================
+// LOG AKTIVITAS (Modul 7)
+// ==========================================
+
+model ActivityLog {
+  id          String    @id @default(uuid())
+  userId      String
+  action      LogAction // CREATE, UPDATE, DELETE
+  entity      String    // Contoh: "Transaction", "Asset", "IpoTracker", "Platform"
+  entityId    String?
+  description String    // Contoh: "Menambahkan transaksi Beli BBRI (10 lot)"
+  details     Json?     // Menyimpan data sebelum/sesudah perubahan jika diperlukan
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
