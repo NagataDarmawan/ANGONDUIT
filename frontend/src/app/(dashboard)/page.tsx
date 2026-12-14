@@ -6,7 +6,7 @@ import { WealthGrowthChartWidget } from "@/components/dashboard/WealthGrowthChar
 import { AssetCompositionWidget } from "@/components/dashboard/AssetCompositionWidget";
 import { TopHoldingsWidget } from "@/components/dashboard/TopHoldingsWidget";
 import { RecentTransactionsWidget } from "@/components/dashboard/RecentTransactionsWidget";
-import { IpoSummaryWidget } from "@/components/dashboard/IpoSummaryWidget";
+import { IpoSummaryWidget } from "@/components/ipo/IpoSummaryWidget";
 import { NotificationModal } from "@/components/ui/NotificationModal";
 
 export default function DashboardPage() {

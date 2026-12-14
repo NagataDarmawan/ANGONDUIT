@@ -1,10 +1,8 @@
 export type IpoTrackingStatus =
 	| "DIPANTAU"
-	| "MASA_PENAWARAN"
 	| "SUDAH_PESAN"
 	| "MENDAPAT_PENJATAHAN"
 	| "TIDAK_MENDAPAT"
-	| "LISTING"
 	| "SELESAI";
 
 export interface IpoTrackerItem {
@@ -17,20 +15,18 @@ export interface IpoTrackerItem {
 	ticker: string;
 	offerPrice: number;
 	finalPrice: number | null;
+	effectivePrice: number;
 	offerStartDate: string | null;
 	offerEndDate: string | null;
 	listingDate: string | null;
 	status: IpoTrackingStatus;
 	orderedLots: number;
 	allottedLots: number;
+	allottedShares: number;
 	orderedAmount: number;
 	realizedAmount: number;
-	listingPrice: number | null;
-	soldPrice: number | null;
-	soldFee: number;
-	allottedShares: number;
-	potentialValue: number | null;
-	potentialPnl: number | null;
+	refundAmount: number;
+	allotmentRatio: number;
 	realizedPnl: number | null;
 	isConverted: boolean;
 	notes: string | null;
@@ -48,9 +44,6 @@ export interface IpoFormValues {
 	status: IpoTrackingStatus;
 	orderedLots: string;
 	allottedLots: string;
-	listingPrice: string;
-	soldPrice: string;
-	soldFee: string;
 	notes: string;
 }
 
@@ -59,4 +52,8 @@ export interface ConvertIpoFormValues {
 	platformId: string;
 	fee: string;
 	transactionDate: string;
+	isSold: boolean;
+	sellPrice: string;
+	sellFee: string;
+	sellDate: string;
 }

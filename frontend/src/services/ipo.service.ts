@@ -13,9 +13,6 @@ export interface UpsertIpoPayload {
 	status: IpoTrackingStatus;
 	orderedLots: number;
 	allottedLots: number;
-	listingPrice?: number;
-	soldPrice?: number | null;
-	soldFee?: number;
 	notes?: string | null;
 }
 
@@ -24,6 +21,10 @@ export interface ConvertIpoPayload {
 	platformId?: string;
 	fee: number;
 	transactionDate?: string;
+	isSold?: boolean;
+	sellPrice?: number;
+	sellFee?: number;
+	sellDate?: string;
 }
 
 export async function getIposFromDb(): Promise<IpoTrackerItem[]> {

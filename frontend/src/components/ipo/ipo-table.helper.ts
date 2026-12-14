@@ -4,11 +4,9 @@ import { formatDateId } from "@/utils/format-date.util";
 
 export const IPO_STATUS_VARIANT: Record<IpoTrackingStatus, BadgeVariant> = {
 	DIPANTAU: "default",
-	MASA_PENAWARAN: "accent",
 	SUDAH_PESAN: "accent",
 	MENDAPAT_PENJATAHAN: "profit",
 	TIDAK_MENDAPAT: "loss",
-	LISTING: "profit",
 	SELESAI: "default",
 };
 
@@ -29,29 +27,23 @@ function formatOfferingRange(
 	return formatDateId((startDate || endDate)!);
 }
 
-function getEffectivePotentialPnl(ipo: IpoTrackerItem): number | null {
-	if (
-		ipo.allottedLots <= 0 ||
-		ipo.listingPrice === null ||
-		ipo.listingPrice <= 0
-	) {
-		return null;
-	}
-	if (ipo.potentialPnl !== null) return ipo.potentialPnl;
-	const shares =
-		ipo.allottedShares > 0 ? ipo.allottedShares : ipo.allottedLots * 100;
-	return ipo.listingPrice * shares - ipo.realizedAmount;
-}
-
 export function getIpoRowViewModel(ipo: IpoTrackerItem) {
 	const hasFinal = ipo.finalPrice !== null && ipo.finalPrice > 0;
-	const isRealized = ipo.realizedPnl !== null;
+	const displayPrice = hasFinal ? ipo.finalPrice! : ipo.offerPrice;
+	const refundAmount =
+		ipo.refundAmount ?? Math.max(0, ipo.orderedAmount - ipo.realizedAmount);
+	const allotmentRatio =
+		ipo.allotmentRatio ??
+		(ipo.orderedLots > 0
+			? Number(((ipo.allottedLots / ipo.orderedLots) * 100).toFixed(1))
+			: 0);
+
 	return {
 		offeringRange: formatOfferingRange(ipo.offerStartDate, ipo.offerEndDate),
-		pnlValue: isRealized ? ipo.realizedPnl : getEffectivePotentialPnl(ipo),
-		isRealized,
 		hasFinal,
-		displayPrice: hasFinal ? ipo.finalPrice! : ipo.offerPrice,
+		displayPrice,
 		hasDifferentOfferPrice: hasFinal && ipo.finalPrice !== ipo.offerPrice,
+		refundAmount,
+		allotmentRatio,
 	};
 }

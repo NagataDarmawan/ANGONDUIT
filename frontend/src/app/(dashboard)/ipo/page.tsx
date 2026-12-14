@@ -45,8 +45,8 @@ export default function IpoTrackerPage() {
 						e-IPO Tracker & Penjatahan
 					</h1>
 					<p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-						Pantau antrean pesanan e-IPO, hitung alokasi dana, dan realisasi
-						cuan penjatahan.
+						Pantau antrean pesanan e-IPO, alokasi modal penjatahan, dana
+						refund, dan realisasi cuan di portofolio.
 					</p>
 				</div>
 
@@ -78,13 +78,9 @@ export default function IpoTrackerPage() {
 				/>
 
 				<StatCard
-					label="Potensi P/L Listing"
-					value={formatCurrency(summary.totalPotentialPnl, "IDR", {
-						isHidden,
-						signed: true,
-					})}
-					valueClassName={getPnlTextColor(summary.totalPotentialPnl)}
-					sublabel="Estimasi unrealized belum terjual"
+					label="Total Dana Refund"
+					value={formatCurrency(summary.totalRefundIdr, "IDR", { isHidden })}
+					sublabel="Sisa dana pesanan kembali ke RDN"
 				/>
 
 				<StatCard
@@ -94,7 +90,7 @@ export default function IpoTrackerPage() {
 						signed: true,
 					})}
 					valueClassName={getPnlTextColor(summary.totalRealizedPnl)}
-					sublabel={`Dari ${summary.realizedCount} IPO terjual`}
+					sublabel={`Dari ${summary.realizedCount} IPO terjual di portofolio`}
 				/>
 			</div>
 

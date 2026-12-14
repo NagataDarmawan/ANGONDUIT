@@ -77,13 +77,6 @@ export function useIpos() {
 			throw new Error("Harga final IPO harus lebih dari 0");
 		}
 
-		const parsedSold = values.soldPrice.trim()
-			? Number(values.soldPrice.replace(",", "."))
-			: null;
-		if (parsedSold !== null && (Number.isNaN(parsedSold) || parsedSold <= 0)) {
-			throw new Error("Harga jual realisasi harus lebih dari 0");
-		}
-
 		const orderedLots = Math.max(
 			0,
 			Math.floor(Number(values.orderedLots) || 0),
@@ -92,10 +85,11 @@ export function useIpos() {
 			0,
 			Math.floor(Number(values.allottedLots) || 0),
 		);
-		const parsedListing = values.listingPrice.trim()
-			? Number(values.listingPrice.replace(",", "."))
-			: undefined;
-		const soldFee = Math.max(0, Number(values.soldFee.replace(",", ".")) || 0);
+
+		if (allottedLots > orderedLots) {
+			throw new Error("Lot penjatahan tidak boleh melebihi lot pesanan");
+		}
+
 		const trimmedNotes = values.notes.trim();
 
 		const payload = {
@@ -112,11 +106,6 @@ export function useIpos() {
 			status: values.status,
 			orderedLots,
 			allottedLots,
-			...(parsedListing !== undefined && !Number.isNaN(parsedListing)
-				? { listingPrice: parsedListing }
-				: {}),
-			soldPrice: parsedSold,
-			soldFee,
 			notes: trimmedNotes ? trimmedNotes : null,
 		};
 
@@ -130,12 +119,32 @@ export function useIpos() {
 
 	const convertIpo = async (ipoId: string, values: ConvertIpoFormValues) => {
 		const fee = Math.max(0, Number(values.fee.replace(",", ".")) || 0);
+		let sellPrice: number | undefined;
+		let sellFee: number | undefined;
+
+		if (values.isSold) {
+			const parsedSell = Number(values.sellPrice.replace(",", "."));
+			if (Number.isNaN(parsedSell) || parsedSell <= 0) {
+				throw new Error("Harga jual wajib diisi dan lebih dari 0");
+			}
+			sellPrice = parsedSell;
+			sellFee = Math.max(0, Number(values.sellFee.replace(",", ".")) || 0);
+		}
+
 		await convertIpoInDb(ipoId, {
 			categoryId: values.categoryId,
 			...(values.platformId ? { platformId: values.platformId } : {}),
 			fee,
 			...(values.transactionDate
 				? { transactionDate: values.transactionDate }
+				: {}),
+			...(values.isSold
+				? {
+					isSold: true,
+					sellPrice,
+					sellFee,
+					sellDate: values.sellDate || values.transactionDate,
+				}
 				: {}),
 		});
 		await refreshIpos();
@@ -150,20 +159,20 @@ export function useIpos() {
 	);
 
 	const summary = useMemo(() => {
+		const totalOrderedIdr = ipos.reduce((s, i) => s + i.orderedAmount, 0);
+		const totalAllottedIdr = ipos.reduce((s, i) => s + i.realizedAmount, 0);
+		const totalRefundIdr = ipos.reduce((s, i) => s + i.refundAmount, 0);
 		const realizedItems = ipos.filter((i) => i.realizedPnl !== null);
-		const unrealizedItems = ipos.filter((i) => i.realizedPnl === null);
+		const totalRealizedPnl = realizedItems.reduce(
+			(s, i) => s + (i.realizedPnl ?? 0),
+			0,
+		);
 
 		return {
-			totalOrderedIdr: ipos.reduce((s, i) => s + i.orderedAmount, 0),
-			totalAllottedIdr: ipos.reduce((s, i) => s + i.realizedAmount, 0),
-			totalPotentialPnl: unrealizedItems.reduce(
-				(s, i) => s + (i.potentialPnl ?? 0),
-				0,
-			),
-			totalRealizedPnl: realizedItems.reduce(
-				(s, i) => s + (i.realizedPnl ?? 0),
-				0,
-			),
+			totalOrderedIdr,
+			totalAllottedIdr,
+			totalRefundIdr,
+			totalRealizedPnl,
 			realizedCount: realizedItems.length,
 		};
 	}, [ipos]);

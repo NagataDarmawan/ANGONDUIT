@@ -14,10 +14,6 @@ const STATUS_BADGE: Record<IpoTrackingStatus, { label: string; cls: string }> =
 			label: "Dipantau",
 			cls: "border-border-strong bg-bg-elevated text-text-secondary",
 		},
-		MASA_PENAWARAN: {
-			label: "Masa Penawaran",
-			cls: "border-accent/30 bg-accent-soft text-accent",
-		},
 		SUDAH_PESAN: {
 			label: "Sudah Pesan",
 			cls: "border-accent/30 bg-accent-soft text-accent",
@@ -30,10 +26,6 @@ const STATUS_BADGE: Record<IpoTrackingStatus, { label: string; cls: string }> =
 			label: "Tidak Mendapat",
 			cls: "border-loss/30 bg-loss-soft text-loss",
 		},
-		LISTING: {
-			label: "Listing",
-			cls: "border-profit/30 bg-profit/10 text-profit",
-		},
 		SELESAI: {
 			label: "Selesai",
 			cls: "border-border-subtle bg-bg-elevated text-text-muted",
@@ -43,12 +35,10 @@ const STATUS_BADGE: Record<IpoTrackingStatus, { label: string; cls: string }> =
 export function IpoSummaryWidget({ orders }: IpoSummaryWidgetProps) {
 	const counts = {
 		dipantau: orders.filter((o) => o.status === "DIPANTAU").length,
-		diikuti: orders.filter((o) =>
-			["MASA_PENAWARAN", "SUDAH_PESAN"].includes(o.status),
-		).length,
+		dipesan: orders.filter((o) => o.status === "SUDAH_PESAN").length,
 		penjatahan: orders.filter((o) => o.status === "MENDAPAT_PENJATAHAN").length,
 		selesai: orders.filter((o) =>
-			["LISTING", "SELESAI", "TIDAK_MENDAPAT"].includes(o.status),
+			["SELESAI", "TIDAK_MENDAPAT"].includes(o.status),
 		).length,
 	};
 
@@ -90,9 +80,9 @@ export function IpoSummaryWidget({ orders }: IpoSummaryWidgetProps) {
 				</div>
 				<div className="rounded-xl border border-border-subtle bg-bg-elevated/40 py-3 text-center">
 					<p className="font-mono text-base font-bold text-accent">
-						{counts.diikuti}
+						{counts.dipesan}
 					</p>
-					<p className="mt-0.5 text-[11px] text-text-muted">Diikuti</p>
+					<p className="mt-0.5 text-[11px] text-text-muted">Dipesan</p>
 				</div>
 				<div className="rounded-xl border border-border-subtle bg-bg-elevated/40 py-3 text-center">
 					<p className="font-mono text-base font-bold text-profit">

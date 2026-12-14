@@ -7,7 +7,6 @@ import { IPO_STATUS_LABELS } from "@/constants/ipo.constant";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency } from "@/utils/format-currency.util";
 import { formatDateId } from "@/utils/format-date.util";
-import { getPnlTextColor } from "@/utils/pnl-color.util";
 import {
 	getIpoRowViewModel,
 	IPO_STATUS_VARIANT,
@@ -30,38 +29,6 @@ function IpoNotesLine({ notes }: { notes: string | null }) {
 			<StickyNote className="h-3 w-3 shrink-0" />
 			<span className="truncate">{notes}</span>
 		</p>
-	);
-}
-
-function IpoPnlDisplay({
-	pnl,
-	isRealized,
-	isHidden,
-}: {
-	pnl: number | null;
-	isRealized: boolean;
-	isHidden: boolean;
-}) {
-	if (pnl === null) {
-		return <span className="font-mono text-text-muted">-</span>;
-	}
-	return (
-		<div className="inline-flex flex-col items-end whitespace-nowrap">
-			<span
-				className={`font-mono font-semibold tabular-nums ${getPnlTextColor(
-					pnl,
-				)}`}
-			>
-				{formatCurrency(pnl, "IDR", { isHidden, signed: true })}
-			</span>
-			<span
-				className={`text-[10px] ${
-					isRealized ? "font-medium text-profit" : "text-text-muted"
-				}`}
-			>
-				{isRealized ? "Realisasi" : "Potensi"}
-			</span>
-		</div>
 	);
 }
 
@@ -148,16 +115,15 @@ export function IpoListTable({ ipos, onConvert, onEdit }: IpoListTableProps) {
 									<span className="font-mono font-semibold tabular-nums text-accent">
 										{ipo.orderedLots} / {ipo.allottedLots} lot
 									</span>
+									<span className="block font-mono text-[10px] text-text-muted">
+										({view.allotmentRatio}%)
+									</span>
 								</div>
 								<div className="text-right">
-									<span className="block text-text-muted">
-										{view.isRealized ? "Realisasi P/L" : "Potensi P/L"}
+									<span className="block text-text-muted">Dana Refund</span>
+									<span className="font-mono font-medium tabular-nums text-text-secondary">
+										{fmtIdr(view.refundAmount)}
 									</span>
-									<IpoPnlDisplay
-										pnl={view.pnlValue}
-										isRealized={view.isRealized}
-										isHidden={isHidden}
-									/>
 								</div>
 							</div>
 
@@ -181,10 +147,10 @@ export function IpoListTable({ ipos, onConvert, onEdit }: IpoListTableProps) {
 							<th className="px-3.5 py-3">Emiten</th>
 							<th className="px-3.5 py-3">Status</th>
 							<th className="px-3.5 py-3">Jadwal</th>
-							<th className="px-3.5 py-3 text-right">Harga</th>
+							<th className="px-3.5 py-3 text-right">Harga IPO</th>
 							<th className="px-3.5 py-3 text-right">Pesan / Jatah</th>
 							<th className="px-3.5 py-3 text-right">Modal Jatah</th>
-							<th className="px-3.5 py-3 text-right">P/L IPO</th>
+							<th className="px-3.5 py-3 text-right">Dana Refund</th>
 							<th className="px-3.5 py-3 text-right">Aksi</th>
 						</tr>
 					</thead>
@@ -252,18 +218,20 @@ export function IpoListTable({ ipos, onConvert, onEdit }: IpoListTableProps) {
 										<span className="font-bold text-accent">
 											{ipo.allottedLots} lot
 										</span>
+										<span className="block text-[10px] text-text-muted">
+											Penjatahan {view.allotmentRatio}%
+										</span>
 									</td>
 
 									<td className="px-3.5 py-3.5 text-right font-mono font-bold tabular-nums text-text-primary whitespace-nowrap">
 										{fmtIdr(ipo.realizedAmount)}
+										<span className="block text-[10px] font-normal text-text-muted">
+											Pesan: {fmtIdr(ipo.orderedAmount)}
+										</span>
 									</td>
 
-									<td className="px-3.5 py-3.5 text-right whitespace-nowrap">
-										<IpoPnlDisplay
-											pnl={view.pnlValue}
-											isRealized={view.isRealized}
-											isHidden={isHidden}
-										/>
+									<td className="px-3.5 py-3.5 text-right font-mono tabular-nums text-text-secondary whitespace-nowrap">
+										{fmtIdr(view.refundAmount)}
 									</td>
 
 									<td className="px-3.5 py-3.5 text-right whitespace-nowrap">

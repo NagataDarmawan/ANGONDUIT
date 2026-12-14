@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+
 interface SelectOption {
 	value: string;
 	label: string;
@@ -28,7 +29,7 @@ export function Select({
 			)}
 			<select
 				{...props}
-				className={`w-full rounded-xl border border-border-strong bg-bg-elevated px-3 py-2 text-xs text-text-primary focus:border-accent focus:outline-none ${className}`}
+				className={`w-full rounded-xl border border-border-strong bg-bg-elevated px-3 py-2 text-xs text-text-primary focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${className}`}
 			>
 				{placeholderOption && <option value="">{placeholderOption}</option>}
 				{options.map((opt) => (
